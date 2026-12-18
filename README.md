@@ -1,7 +1,3 @@
-Je vais d’abord analyser la structure et le contenu actuel du dépôt afin de rédiger un README adapté au projet, pas un modèle générique.
-
-Le dépôt confirme une application locale Node.js/Express avec SQLite, une interface mobile de scan et des espaces administrateur. Je vérifie maintenant les commandes et fonctionnalités exactes avant de figer le README.
-
 # Gestionnaire de stock EtsGG
 
 Application web interne développée pour **Ets Guihéneuf-Gicquiaud** afin de gérer les stocks de peinture en poudre.
