@@ -96,7 +96,8 @@ async function appliquer({ simulation = false, force = false } = {}) {
   }
 
   // Sauvegarde préventive : supprimée par la rotation de backup.ps1 (motif stock-*.db)
-  const dossier = path.join(__dirname, 'sauvegardes');
+  const dossier = process.env.BACKUP_DIR ||
+  path.join(__dirname, 'sauvegardes');
   fs.mkdirSync(dossier, { recursive: true });
   const nom = `stock-avant-retention-${new Date().toISOString().replace(/[:.]/g, '-')}.db`;
   await db.backup(path.join(dossier, nom));

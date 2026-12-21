@@ -1,5 +1,8 @@
+require('dotenv').config();
+
 const express = require('express');
 const session = require('express-session');
+const SQLiteSessionStore = require('./session-store');
 const bcrypt = require('bcrypt');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
@@ -20,8 +23,8 @@ app.use(helmet({
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
-      scriptSrc: ["'self'", "'wasm-unsafe-eval'", 'https://cdn.jsdelivr.net'],
-      styleSrc: ["'self'", 'https://cdn.jsdelivr.net'],
+      scriptSrc: ["'self'", "'wasm-unsafe-eval'", "https://cdn.jsdelivr.net"],
+      styleSrc: ["'self'", "https://cdn.jsdelivr.net"],
       imgSrc: ["'self'", 'data:'],
     },
   },
@@ -37,6 +40,7 @@ if (!process.env.SESSION_SECRET) {
 }
 
 app.use(session({
+  store: new SQLiteSessionStore(),
   secret: process.env.SESSION_SECRET,
   resave: false,
   saveUninitialized: false,

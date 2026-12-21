@@ -1,0 +1,35 @@
+# Application de gestion de stock de peinture
+app = "stock-peinture-gg"
+
+# Région principale : Londres
+primary_region = "lhr"
+
+# Construction avec notre Dockerfile
+[build]
+  dockerfile = "Dockerfile"
+
+# Variables d'environnement
+[env]
+  NODE_ENV = "production"
+  PORT = "3000"
+  DB_PATH = "/data/stock.db"
+  SESSION_DB_PATH = "/data/sessions.db"
+  BACKUP_DIR = "/data/sauvegardes"
+
+# Stockage persistant SQLite
+[mounts]
+  source = "stock_data"
+  destination = "/data"
+
+# Configuration du serveur HTTP
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+# Configuration de la machine
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "1gb"
