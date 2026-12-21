@@ -1,7 +1,12 @@
 demarrage.txt
 start.ps1
 .session-secret
-stock.db
-stock.db-shm
-stock.db-wal
 .env
+*.pem
+node_modules/
+.env.*
+!.env.example
+*.db
+*.db-shm
+*.db-wal
+*.log
