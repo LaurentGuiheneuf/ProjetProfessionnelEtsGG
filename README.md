@@ -27,7 +27,7 @@ Ce projet a été réalisé par **L. Guihéneuf** dans le cadre de la formation 
 ### Administration
 
 - Création et modification des articles.
-- Gestion du nom, fabricant, couleur, finition, texture et prix.
+- Gestion du nom, fabricant, couleur, brillance, texture et prix.
 - Gestion des stocks initiaux.
 - Consultation de l’inventaire et de sa valeur estimée.
 - Recherche et filtrage des articles.

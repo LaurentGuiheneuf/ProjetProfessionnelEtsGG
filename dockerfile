@@ -25,4 +25,4 @@ ENV PORT=3000
 EXPOSE 3000
 
 # Démarrage du serveur
-CMD ["npm", "start"]
+CMD ["sh", "-c", "node demarrage-production.js && exec npm start"]

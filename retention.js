@@ -95,7 +95,9 @@ async function appliquer({ simulation = false, force = false } = {}) {
     return aTraiter;
   }
 
-  // Sauvegarde préventive : supprimée par la rotation de backup.ps1 (motif stock-*.db)
+// Sauvegarde préventive avant les opérations de rétention.
+// Sur Fly.io, les sauvegardes sont placées dans /data/sauvegardes.
+// Une sauvegarde externe et une rotation restent à prévoir.
   const dossier = process.env.BACKUP_DIR ||
   path.join(__dirname, 'sauvegardes');
   fs.mkdirSync(dossier, { recursive: true });

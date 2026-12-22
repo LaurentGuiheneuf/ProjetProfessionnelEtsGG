@@ -1,123 +1,293 @@
+'use strict';
+
 const $ = (id) => document.getElementById(id);
-const etat = { page: 1, pages: 1 };
+
+const etat = {
+  page: 1,
+  pages: 1
+};
+
+let articleCorrectionId = null;
 
 function afficherMessage(texte, erreur = false) {
   const m = $('message');
-  m.textContent = texte;
-  m.className = texte ? `alert ${erreur ? 'alert-danger' : 'alert-success'} mt-3` : '';
-  if (texte) m.scrollIntoView({ behavior: 'smooth', block: 'center' });
-}
 
+  m.textContent = texte;
+
+  m.className = texte
+    ? `alert ${erreur ? 'alert-danger' : 'alert-success'} mt-3`
+    : '';
+
+  if (texte) {
+    m.scrollIntoView({
+      behavior: 'smooth',
+      block: 'center'
+    });
+  }
+}
 
 async function api(url, options) {
   const rep = await fetch(url, options);
+
   if (rep.status === 401 || rep.status === 403) {
     window.location.href = '/';
     throw new Error('Accès refusé');
   }
+
   const donnees = await rep.json().catch(() => ({}));
-  if (!rep.ok) throw new Error(donnees.erreur || 'Erreur serveur');
+
+  if (!rep.ok) {
+    throw new Error(donnees.erreur || 'Erreur serveur');
+  }
+
   return donnees;
 }
 
-// SQLite stocke en UTC ("AAAA-MM-JJ HH:MM:SS")
-function formaterDate(s) {
-  const d = new Date(s.replace(' ', 'T') + 'Z');
-  return d.toLocaleString('fr-FR');
+// SQLite stocke les dates en UTC
+function formaterDate(texte) {
+  if (!texte) return '';
+
+  const date = new Date(
+    texte.replace(' ', 'T') + 'Z'
+  );
+
+  return date.toLocaleString('fr-FR');
 }
 
-function preparerContrePassation(m) {
-  $('c-code').value = m.code_barre;
-  $('c-sens').value = m.quantite > 0 ? '-1' : '1';
-  $('c-quantite').value = Math.abs(m.quantite);
-  $('c-motif').value = `Annulation du mouvement n°${m.id}`;
-  $('section-correction').scrollIntoView({ behavior: 'smooth' });
+// Préparer une contre-passation
+function preparerContrePassation(mouvement) {
+  articleCorrectionId = mouvement.article_id;
+
+  $('c-code').value =
+    mouvement.reference +
+    ' - ' +
+    mouvement.nom;
+
+  $('c-sens').value =
+    mouvement.quantite > 0 ? '-1' : '1';
+
+  $('c-quantite').value =
+    Math.abs(mouvement.quantite);
+
+  $('c-motif').value =
+    `Annulation du mouvement n°${mouvement.id}`;
+
+  $('section-correction').scrollIntoView({
+    behavior: 'smooth'
+  });
+
   $('c-motif').focus();
 }
 
-function creerLigne(m) {
+// Création d'une ligne d'historique
+function creerLigne(mouvement) {
   const tr = document.createElement('tr');
-  if (m.correctif) tr.className = 'table-warning';
 
-  const libelle = `${m.nom} (${[m.couleur, m.finition, m.texture, m.fabricant].filter(Boolean).join(', ')})`;
-  const quantite = (m.quantite > 0 ? '+' : '') + m.quantite;
-  [m.id, formaterDate(m.date), libelle, m.code_barre, m.utilisateur, quantite, m.motif ?? ''].forEach((v) => {
+  if (mouvement.correctif) {
+    tr.className = 'table-warning';
+  }
+
+  const libelle =
+    `${mouvement.nom} (` +
+    [
+      mouvement.couleur,
+      mouvement.finition,
+      mouvement.texture,
+      mouvement.fabricant
+    ].filter(Boolean).join(', ') +
+    ')';
+
+  const quantite =
+    (mouvement.quantite > 0 ? '+' : '') +
+    mouvement.quantite;
+
+  const valeurs = [
+    mouvement.id,
+    formaterDate(mouvement.date),
+    libelle,
+    mouvement.reference,
+    mouvement.code_barre ?? 'Sans code-barres',
+    mouvement.utilisateur,
+    quantite,
+    mouvement.motif ?? ''
+  ];
+
+  valeurs.forEach((valeur) => {
     const td = document.createElement('td');
-    td.textContent = v;
+    td.textContent = valeur;
     tr.appendChild(td);
   });
 
   const tdAction = document.createElement('td');
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.className = 'btn btn-sm btn-outline-secondary';
-  b.textContent = 'Contre-passer';
-  b.addEventListener('click', () => preparerContrePassation(m));
-  tdAction.appendChild(b);
+
+  const bouton = document.createElement('button');
+  bouton.type = 'button';
+  bouton.className =
+    'btn btn-sm btn-outline-secondary';
+
+  bouton.textContent = 'Contre-passer';
+
+  bouton.addEventListener('click', () => {
+    preparerContrePassation(mouvement);
+  });
+
+  tdAction.appendChild(bouton);
   tr.appendChild(tdAction);
+
   return tr;
 }
 
+// Charger les mouvements
 async function charger() {
-  const p = new URLSearchParams({ page: etat.page });
-  document.querySelectorAll('[data-filtre]').forEach((i) => {
-    const v = i.value.trim();
-    if (v) p.set(i.dataset.filtre, v);
+  const params = new URLSearchParams({
+    page: etat.page
+  });
+
+  document.querySelectorAll(
+    '[data-filtre]'
+  ).forEach((element) => {
+    const valeur = element.value.trim();
+
+    if (valeur) {
+      params.set(
+        element.dataset.filtre,
+        valeur
+      );
+    }
   });
 
   try {
-    const r = await api('/api/admin/mouvements?' + p);
-    etat.pages = Math.max(1, Math.ceil(r.total / r.limite));
-    $('corps').replaceChildren(...r.lignes.map(creerLigne));
-    $('page-info').textContent = `Page ${r.page} / ${etat.pages} (${r.total} mouvement(s))`;
-    $('precedent').disabled = etat.page <= 1;
-    $('suivant').disabled = etat.page >= etat.pages;
+    const resultat = await api(
+      '/api/admin/mouvements?' + params
+    );
+
+    etat.pages = Math.max(
+      1,
+      Math.ceil(resultat.total / resultat.limite)
+    );
+
+    $('corps').replaceChildren(
+      ...resultat.lignes.map(creerLigne)
+    );
+
+    $('page-info').textContent =
+      `Page ${resultat.page} / ${etat.pages} ` +
+      `(${resultat.total} mouvement(s))`;
+
+    $('precedent').disabled =
+      etat.page <= 1;
+
+    $('suivant').disabled =
+      etat.page >= etat.pages;
+
   } catch (err) {
     afficherMessage(err.message, true);
   }
 }
 
+// Filtres
 $('filtres').addEventListener('submit', (e) => {
   e.preventDefault();
+
   etat.page = 1;
   charger();
 });
 
 $('raz').addEventListener('click', () => {
   etat.page = 1;
+
   setTimeout(charger, 0);
 });
 
-$('precedent').addEventListener('click', () => { etat.page--; charger(); });
-$('suivant').addEventListener('click', () => { etat.page++; charger(); });
-
-$('form-correction').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const q = Number($('c-quantite').value);
-  if (!Number.isInteger(q) || q < 1) return afficherMessage('Quantité invalide.', true);
-
-  try {
-    const r = await api('/api/admin/mouvements/correction', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        code_barre: $('c-code').value.trim(),
-        quantite: Number($('c-sens').value) * q,
-        motif: $('c-motif').value.trim(),
-      }),
-    });
-    afficherMessage(`Correction enregistrée. Nouveau stock : ${r.stock}`);
-    e.target.reset();
-    etat.page = 1;
+// Pagination
+$('precedent').addEventListener('click', () => {
+  if (etat.page > 1) {
+    etat.page--;
     charger();
-  } catch (err) {
-    afficherMessage(err.message, true);
   }
 });
 
-$('deconnexion').addEventListener('click', async () => {
-  await fetch('/api/logout', { method: 'POST' });
-  window.location.href = '/';
+$('suivant').addEventListener('click', () => {
+  if (etat.page < etat.pages) {
+    etat.page++;
+    charger();
+  }
 });
 
+// Enregistrer une correction
+$('form-correction').addEventListener(
+  'submit',
+  async (e) => {
+    e.preventDefault();
+
+    if (!articleCorrectionId) {
+      return afficherMessage(
+        'Sélectionne un mouvement à contre-passer.',
+        true
+      );
+    }
+
+    const quantite = Number(
+      $('c-quantite').value
+    );
+
+    if (
+      !Number.isSafeInteger(quantite) ||
+      quantite < 1 ||
+      quantite > 1000000
+    ) {
+      return afficherMessage(
+        'Quantité invalide.',
+        true
+      );
+    }
+
+    try {
+      const resultat = await api(
+        '/api/admin/mouvements/correction',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            article_id: articleCorrectionId,
+            quantite:
+              Number($('c-sens').value) *
+              quantite,
+            motif: $('c-motif').value.trim()
+          })
+        }
+      );
+
+      afficherMessage(
+        `Correction enregistrée. ` +
+        `Nouveau stock : ${resultat.stock}`
+      );
+
+      e.target.reset();
+      articleCorrectionId = null;
+
+      etat.page = 1;
+      charger();
+
+    } catch (err) {
+      afficherMessage(err.message, true);
+    }
+  }
+);
+
+// Déconnexion
+$('deconnexion').addEventListener(
+  'click',
+  async () => {
+    await fetch('/api/logout', {
+      method: 'POST'
+    });
+
+    window.location.href = '/';
+  }
+);
+
+// Initialisation
 charger();

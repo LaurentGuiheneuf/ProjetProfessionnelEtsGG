@@ -25,8 +25,8 @@
         <section id="section-correction">
             <h2>Mouvement correctif</h2>
             <form id="form-correction">
-                <label for="c-code">Code-barre
-                    <input type="text" id="c-code" maxlength="30" required autocomplete="off" autocapitalize="characters">
+                <label for="c-code">Article sélectionné
+                    <input type="text" id="c-code" readonly requiredbplaceholder="Clique sur Contre-passer dans l'historique">
                 </label>
                 <label for="c-sens">Sens
                     <select id="c-sens">
@@ -49,7 +49,7 @@
         <section id="section-historique">
             <h2>Mouvements</h2>
             <form id="filtres">
-                <label>Code-barre <input type="search" data-filtre="code"></label>
+                <label>Code-barres ou référence<input type="search" data-filtre="code" placeholder="Ex. : ART-000003"></label>
                 <label>Article <input type="search" data-filtre="nom"></label>
                 <label>Utilisateur <input type="search" data-filtre="utilisateur"></label>
                 <label>Du <input type="date" data-filtre="du"></label>
@@ -73,7 +73,8 @@
                             <th>N°</th>
                             <th>Date</th>
                             <th>Article</th>
-                            <th>Code-barre</th>
+                            <th>Référence</th>
+                            <th>Code-barres</th>
                             <th>Utilisateur</th>
                             <th>Quantité</th>
                             <th>Motif</th>

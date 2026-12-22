@@ -33,6 +33,39 @@
                 <input type="text" id="code-manuel" autocomplete="off" autocapitalize="characters">
                 <button type="submit">Chercher</button>
             </form>
+
+            <hr class="my-4">
+            <section aria-labelledby="titre-recherche">
+                <h2 id="titre-recherche">Rechercher un article</h2>
+                <p>
+                    Vous pouvez retrouver un article par son nom,
+                    son fabricant, sa couleur, son code-barres
+                    ou sa référence interne.
+                </p>
+                <label for="recherche-article">
+                    Nom, fabricant ou référence :
+                </label>
+                <input
+                    type="search"
+                    id="recherche-article"
+                    class="form-control"
+                    placeholder="Ex. : Laque polyuréthane"
+                    autocomplete="off"
+                    maxlength="100"
+                >
+                <div
+                    id="resultats-recherche"
+                    class="mt-3"
+                    aria-live="polite"
+                ></div>
+                <button
+                    type="button"
+                    id="btn-creation-sans-code"
+                    class="btn btn-outline-primary mt-3">
+                    + Créer un article sans code-barres
+                </button>
+            </section>
+
         </section>
 
         <p id="creation" hidden>
@@ -42,10 +75,17 @@
 
         <section id="creation-article" hidden>
             <h2>Nouvel article</h2>
-            <p>Ce code n'existe pas encore. Compare-le à l'étiquette, puis renseigne l'article. Un administrateur contrôlera la fiche.</p>
+            <p>
+                Renseigne les caractéristiques du nouvel article.
+                Si un code-barres a été scanné, vérifie qu'il correspond
+                bien à l'étiquette.
+
+                Un administrateur contrôlera ensuite la fiche.
+            </p>
             <form id="form-creation" class="form-grille">
-                <label for="n-code">Code-barre
-                    <input type="text" id="n-code" name="code_barre" readonly>
+                <label for="n-code">
+                    Code-barres (facultatif)
+                    <input type="text" id="n-code" name="code_barre" readonly placeholder="Aucun code-barres">
                 </label>
                 <label for="n-nom">Nom
                     <input type="text" id="n-nom" name="nom" maxlength="100" required list="ls-nom">
@@ -53,7 +93,7 @@
                 <label for="n-couleur">Couleur
                     <input type="text" id="n-couleur" name="couleur" maxlength="100" required list="ls-couleur">
                 </label>
-                <label for="n-finition">Finition
+                <label for="n-finition">Brillance
                     <input type="text" id="n-finition" name="finition" maxlength="100" required list="ls-finition">
                 </label>
                 <label for="n-texture">Texture
@@ -78,10 +118,10 @@
             <h2 id="f-nom"></h2>
             <dl>
                 <dt>Couleur</dt><dd id="f-couleur"></dd>
-                <dt>Finition</dt><dd id="f-finition"></dd>
+                <dt>Brillance</dt><dd id="f-finition"></dd>
                 <dt>Texture</dt><dd id="f-texture"></dd>
                 <dt>Fabricant</dt><dd id="f-fabricant"></dd>
-                <dt>Code-barre</dt><dd id="f-code"></dd>
+                <dt>Code-barres / Référence interne</dt><dd id="f-code"></dd>
                 <dt>Stock actuel (kg)</dt><dd id="f-stock"></dd>
             </dl>
 
