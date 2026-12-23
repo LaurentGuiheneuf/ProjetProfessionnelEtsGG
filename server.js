@@ -14,6 +14,25 @@ const crypto = require('crypto');
 const app = express();
 
 const CHAMPS = ['nom', 'couleur', 'finition', 'texture', 'fabricant'];
+
+function quantiteValide(q, autoriserZero = false) {
+  if (!Number.isFinite(q) || (!autoriserZero && q === 0)) {
+    return false;
+  }
+  if (q < 0 && autoriserZero) {
+    return false;
+  }
+  if (Math.abs(q) > 1000000) {
+    return false;
+  }
+  const valeur = Math.abs(q);
+  if (valeur <= 1) {
+    const dixiemes = valeur * 10;
+    return Math.abs(dixiemes - Math.round(dixiemes)) < 1e-9;
+  }
+  return Number.isInteger(valeur);
+}
+
 // Référence interne permanente d'un article
 function referenceArticle(id) {
   return `ART-${String(id).padStart(6, '0')}`;
@@ -325,9 +344,7 @@ app.post('/api/mouvements', exigerConnexion, (req, res) => {
   if (
     !Number.isSafeInteger(articleId) ||
     articleId <= 0 ||
-    !Number.isSafeInteger(q) ||
-    q === 0 ||
-    Math.abs(q) > 1000000
+    !quantiteValide(q)
   ) {
     return res.status(400).json({
       erreur: 'Données invalides'
@@ -718,9 +735,7 @@ app.post('/api/admin/articles', exigerAdmin, (req, res) => {
   }
 
   if (
-    !Number.isSafeInteger(stockInitial) ||
-    stockInitial < 0 ||
-    stockInitial > 1000000
+    !quantiteValide(stockInitial, true)
   ) {
     return res.status(400).json({
       erreur: 'Stock initial invalide'
@@ -1249,9 +1264,7 @@ app.post('/api/admin/mouvements/correction', exigerAdmin, (req, res) => {
   if (
     !Number.isSafeInteger(articleId) ||
     articleId <= 0 ||
-    !Number.isSafeInteger(q) ||
-    q === 0 ||
-    Math.abs(q) > 1000000
+    !quantiteValide(q)
   ) {
     return res.status(400).json({
       erreur: 'Données invalides'

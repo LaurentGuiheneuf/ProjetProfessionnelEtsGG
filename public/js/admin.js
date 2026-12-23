@@ -2,6 +2,18 @@
 
 const $ = (id) => document.getElementById(id);
 
+function mettreGraduation(input) {
+  const valeur = Number(input.value);
+  input.step =
+    Number.isFinite(valeur) && valeur >= 0 && valeur <= 1
+      ? '0.1'
+      : '1';
+}
+
+$('a-stock').addEventListener('input', (event) => {
+  mettreGraduation(event.target);
+});
+
 const etat = {
   tri: 'nom',
   ordre: 'asc'

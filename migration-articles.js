@@ -175,7 +175,7 @@ async function main() {
           id INTEGER PRIMARY KEY AUTOINCREMENT,
           article_id INTEGER NOT NULL
             REFERENCES article_v2(id),
-          quantite INTEGER NOT NULL
+          quantite REAL NOT NULL
             CHECK (quantite <> 0),
           date TEXT NOT NULL DEFAULT (datetime('now')),
           utilisateur_id INTEGER NOT NULL

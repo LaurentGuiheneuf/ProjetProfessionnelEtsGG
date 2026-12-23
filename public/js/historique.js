@@ -2,6 +2,30 @@
 
 const $ = (id) => document.getElementById(id);
 
+function quantiteValide(q) {
+  if (!Number.isFinite(q) || q === 0 || Math.abs(q) > 1000000) {
+    return false;
+  }
+  const valeur = Math.abs(q);
+  if (valeur <= 1) {
+    const dixiemes = valeur * 10;
+    return Math.abs(dixiemes - Math.round(dixiemes)) < 1e-9;
+  }
+  return Number.isInteger(valeur);
+}
+
+function mettreGraduation(input) {
+  const valeur = Number(input.value);
+  input.step =
+    Number.isFinite(valeur) && valeur >= 0 && valeur <= 1
+      ? '0.1'
+      : '1';
+}
+
+$('c-quantite').addEventListener('input', (event) => {
+  mettreGraduation(event.target);
+});
+
 const etat = {
   page: 1,
   pages: 1
@@ -68,6 +92,7 @@ function preparerContrePassation(mouvement) {
 
   $('c-quantite').value =
     Math.abs(mouvement.quantite);
+  mettreGraduation($('c-quantite'));
 
   $('c-motif').value =
     `Annulation du mouvement n°${mouvement.id}`;
@@ -232,9 +257,8 @@ $('form-correction').addEventListener(
     );
 
     if (
-      !Number.isSafeInteger(quantite) ||
-      quantite < 1 ||
-      quantite > 1000000
+        !quantiteValide(quantite) ||
+        quantite < 0.1
     ) {
       return afficherMessage(
         'Quantité invalide.',

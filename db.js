@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS article (
 CREATE TABLE IF NOT EXISTS mouvement (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   article_id INTEGER NOT NULL REFERENCES article(id),
-  quantite INTEGER NOT NULL CHECK (quantite <> 0),
+  quantite REAL NOT NULL CHECK (quantite <> 0),
   date TEXT NOT NULL DEFAULT (datetime('now')),
   utilisateur_id INTEGER NOT NULL REFERENCES utilisateur(id),
   motif TEXT,
@@ -52,7 +52,7 @@ CREATE TABLE IF NOT EXISTS journal_suppression (
   code_barre TEXT NOT NULL,
   nom TEXT NOT NULL,
   mouvements INTEGER NOT NULL,
-  stock INTEGER NOT NULL,
+  stock REAL NOT NULL,
   utilisateur_id INTEGER NOT NULL REFERENCES utilisateur(id)
 );
 
@@ -81,6 +81,34 @@ if (
   throw new Error(
     'Base SQLite non migrée. Exécuter la migration avant de démarrer cette version.'
   );
+}
+
+const typeQuantite = db.prepare(
+  'PRAGMA table_info(mouvement)'
+).all().find(colonne => colonne.name === 'quantite');
+
+if (typeQuantite && typeQuantite.type.toUpperCase() !== 'REAL') {
+  db.pragma('foreign_keys = OFF');
+  db.exec(`
+    ALTER TABLE mouvement RENAME TO mouvement_decimal_ancien;
+    CREATE TABLE mouvement (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      article_id INTEGER NOT NULL REFERENCES article(id),
+      quantite REAL NOT NULL CHECK (quantite <> 0),
+      date TEXT NOT NULL DEFAULT (datetime('now')),
+      utilisateur_id INTEGER NOT NULL REFERENCES utilisateur(id),
+      motif TEXT,
+      correctif INTEGER NOT NULL DEFAULT 0
+    );
+    INSERT INTO mouvement (
+      id, article_id, quantite, date, utilisateur_id, motif, correctif
+    )
+    SELECT
+      id, article_id, quantite, date, utilisateur_id, motif, correctif
+    FROM mouvement_decimal_ancien;
+    DROP TABLE mouvement_decimal_ancien;
+  `);
+  db.pragma('foreign_keys = ON');
 }
 
 // Index
